@@ -1,0 +1,22 @@
+services:
+  app:
+    build: .
+    container_name: task-api
+    ports:
+      - "8000:8000"
+    environment:
+      - SECRET_KEY=${SECRET_KEY:-change-this-secret-key-in-production-32chars}
+      - DATABASE_URL=${DATABASE_URL:-sqlite:///./data/tasks.db}
+    volumes:
+      - db_data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  db_data:
+    driver: local
